@@ -11,7 +11,9 @@ Welcome to the HPE-SRE courseware
 ## Grafana
 - [Grafana & Prometheus](./05.%20Grafana-and-Prometheus)
 - [Connecting to Prometheus](./06.%20Grafana--and-Prometheus-connection)
-- [Dashboards](./07.%20Grafana-dashboards)
+- [Dashboards - Graph](./07.%20Grafana-dashboards)
+- [Dashboards - Gauge](./Grafana-gauge)
+- [Dashboards - Table](./Grafana-table)
 
 ## Alerting
 - [Configuring alert](./08.%20Configuring-Example-Alerts)
