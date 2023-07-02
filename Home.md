@@ -2,7 +2,7 @@ Welcome to the HPE-SRE courseware
 
 ## Prometheus
 - [Introduction](./start)
-- [Instrumentation lab](./Instrumentation-Lab)
+- [Instrumentation](./Instrumentation-Lab)
 
 ## PromQL
 - [Timeseries](./PromQL---Selecting-timeseries-data)
@@ -15,6 +15,7 @@ Welcome to the HPE-SRE courseware
 - [Dashboards - Graph](./Grafana-dashboards)
 - [Dashboards - Gauge](./Grafana-gauge)
 - [Dashboards - Table](./Grafana-table)
+- [Dashboards - Organizing Panels in Rows](./Grafana-rows)
 
 ## Alerting
 - [Configuring alert](./Configuring-Example-Alerts)
