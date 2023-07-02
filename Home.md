@@ -11,7 +11,6 @@ Welcome to the HPE-SRE courseware
 ## Grafana
 - [Grafana & Prometheus](./05.%20Grafana-and-Prometheus)
 - [Connecting to Prometheus](./06.%20Grafana--and-Prometheus-connection)
-- [Visualize prometheus data in grafana](./11.%20Using-Grafana-to-visualize-Prometheus-Data)
 - [Dashboards](./07.%20Grafana-dashboards)
 
 ## Alerting
