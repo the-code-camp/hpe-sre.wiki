@@ -2,12 +2,9 @@ Counter metrics can only increase since they maintain a running count of the giv
 
 For example, if you just graph `demo_api_request_duration_seconds_count`, it will look something like this:
 
-
 <img width="891" alt="Screen Shot 2023-02-13 at 3 24 35 AM" src="https://user-images.githubusercontent.com/25653204/218406970-d65494ce-bfab-4a9b-91a3-cf1d1d5080e6.png">
 
-
 But this information is not that useful.  Instead, you typically want to know how fast a counter increases. PromQL has different functions for this.
-
 
 ## Rate function
 
@@ -32,7 +29,6 @@ Instead of calculating the per-second rate, you can also query the total increas
 
 `increase(demo_api_request_duration_seconds_count{job="demo"}[1h])`
 
-
 ## Rate only works with counter metrics
 The `rate()`, `irate()`, and `increase()` functions only work for counter metrics, since they treat any decrease in value as a counter reset and can only output non-negative results. 
 
@@ -56,13 +52,6 @@ predict_linear(demo_disk_usage_bytes{job="demo"}[15m], 3600)
 ```
 
 This can be useful for building alerts that tell you if the disk is about to fill up in several hours.
-
-## Challenge Exercises
-1. The `demo_cpu_usage_seconds_total` metric counts the number of seconds spent in different CPU modes since process start time. Build a query that calculates the CPU usage in number of cores, as averaged over the last 10 minutes.
-
-> Hint: A single CPU core can spend at most 1 second per second in a given CPU mode (otherwise it would have to bend time!). Note that each demo service instance simulates having 4 cores, but does not split up the metric `demo_cpu_usage_seconds_total` by each core. Thus, this metric aggregates all four cores into a single time series for each mode, and the per-second increase for each mode can be at most 4, with 4 being equivalent to 100% usage of all four cores in a given mode, and 0 being equivalent to 0% usage.
-
-2. Build a query that calculates by how much the gauge metric `process_resident_memory_bytes` is going up or down per second for all monitored processes, averaged over the last minute.
 
 ## Aggregating Over Dimensions
 
@@ -99,15 +88,3 @@ The resulting sum is now grouped by instance, path, and job - note that you may 
 
 
 You now know how to aggregate over selected dimensions.
-
-## Exercises:
-
-1. Build a query that calculates the sum total memory usage (metric `process_resident_memory_bytes`) of all processes that the demo Prometheus server is monitoring, split out by job.
-
-2. Build a query that calculates how many different CPU modes (mode `label`) the `demo_cpu_usage_seconds_total` metric has.
-
-Hint: Think about how you can nest different aggregation operators to achieve this.
-
-3. Build a query that calculates the number of time series per job and metric name.
-
-Hint: You'll first need to select all series as a basis for the calculation.
