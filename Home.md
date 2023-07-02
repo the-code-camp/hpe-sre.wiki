@@ -1,7 +1,7 @@
 Welcome to the HPE-SRE courseware
 
 ## Prometheus
-- [Instrumentation lab](./01.%20Instrumentation-Lab.md)
+- [Instrumentation lab](./01.%20Instrumentation-Lab)
 
 ## PromQL
 - [Timeseries](./02.%20PromQL---Selecting-timeseries-data.md)
