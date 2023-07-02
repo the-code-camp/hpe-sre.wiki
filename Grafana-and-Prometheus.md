@@ -35,38 +35,3 @@ Grafana new password prompt
 You may either set a new password at this point or simply press "Skip" to keep the default credentials for now.
 
 You should then see the Grafana start page.
-
-
-## Creating a Prometheus Data Source
-
-To query and visualize data from a Prometheus-compatible backend in a Grafana dashboard, we will first need to configure a Prometheus data source in Grafana.
-
-To do this, click on "Add your first data source" on the main Grafana page:
-
-
-Create first data source screenshot
-
-From the list of possible data source types, choose "Prometheus":
-
-Create Prometheus data source screenshot
-
-In the resulting settings dialog, set the "Name" field to "PromLabs Demo Prometheus" and the URL field to https://demo.promlabs.com/. This points the data source at the public PromLabs demo Prometheus server that contains some data we can work with.
-
-You can keep all other fields at their default values:
-
-Configure Prometheus data source screenshot
-
-NOTE: The setting "Access: Server" tells Grafana to proxy PromQL queries through the Grafana backend to the Prometheus server. If you would like your browser to directly speak to a Prometheus server, you can change this setting to "Browser". However, unless you have a specific reason to do so (like the Grafana backend not being able to reach your Prometheus server), we recommend keeping the default value here to avoid problems. The "Browser" access mode has also recently been deprecated in Grafana and may be removed in the future.
-
-Take a minute to explore the other options (cookies, authentication, TLS, headers, etc.) that you can set for a data source. In this case, it's fine to keep them all at their default values.
-
-Press "Save & test":
-
-Save Prometheus data source screenshot
-
-You should see a confirmation message stating that the data source is working:
-
-Prometheus data source test result screenshot
-
-We are now ready to build our first dashboard using the Prometheus data source.
-
