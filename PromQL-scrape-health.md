@@ -5,7 +5,7 @@ Let's learn how to inspect the scrape health of our instances over time.
 Whenever Prometheus scrapes a target, it stores a synthetic sample with the metric name `up` and the `job` and `instance` labels of the scraped instance. If the scrape was successful, the value of the sample is set to `1`. It is set to `0` if the scrape fails. Thus, we can easily query which instances are currently `up` or `down` by querying for:
 
 ```go
-up{job=~"demo-app.*"}
+up{job="demo"}
 ```
 
 Currently, this should show a 1 (up) value for each of the three demo service instances.
@@ -19,14 +19,14 @@ docker stop demo-app-2
 To only show down instances, you could filter for the value 0 like so:
 
 ```go
-up{job=~"demo-app.*"} == 0
+up{job="demo"} == 0
 ```
 You probably wont be seeing anything returned for that query.
 
 To get the total count of down instances:
 
 ```go
-count by(job) (up{job=~"demo-app.*"} == 0)
+count by(job) (up{job="demo"} == 0)
 ```
 
 These kinds of queries are useful for basic scrape health alerting.
@@ -51,7 +51,7 @@ This query calculates the ratio of instances that are not up (unhealthy) to the 
 You can customize the query based on your specific Prometheus metrics and labels and replace `up` with the appropriate metric or label in your Prometheus configuration.
 
 ```
-count (up{job=~"demo-app.*"} == 0) / count (up{job=~"demo-app.*"}) <= 0.5
+count (up{job="demo"} == 0) / count (up{job="demo"}) <= 0.5
 ```
 
 </details><br/>
@@ -64,7 +64,7 @@ count (up{job=~"demo-app.*"} == 0) / count (up{job=~"demo-app.*"}) <= 0.5
   To build a Prometheus query that outputs jobs with at least 2 healthy instances, you can use the `up` metric and the `count()` function.
 
   ```
-  count (up{job=~"demo-app.*"} == 1) >= 2
+  count (up{job="demo"} == 1) >= 2
   ```
 
   This query calculates the count of instances that are up (healthy) for each job and checks if the count is greater than or equal to 2. If a job has at least 2 healthy instances, it will be included in the query result.

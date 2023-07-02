@@ -30,7 +30,7 @@ Rates are extrapolated from the first and last samples under the window boundary
 
 Instead of calculating the per-second rate, you can also query the total increase over a given time window using the `increase()` function:
 
-`increase(demo_api_request_duration_seconds_count{job="demo-app-1"}[1h])`
+`increase(demo_api_request_duration_seconds_count{job="demo"}[1h])`
 
 
 ## Rate only works with counter metrics
@@ -41,7 +41,7 @@ For `gauge` metrics that track a value that can go up or down (like temperatures
 The `deriv()` function calculates the per-second derivative of a set of series under a specified time window. For example, to calculate by how much disk usage is going up or down per-second when looking at a 15-minute window, query:
 
 ```
-deriv(demo_disk_usage_bytes{job=~"demo-app.*"}[15m])
+deriv(demo_disk_usage_bytes{job="demo"}[15m])
 ```
 
 The result should look like this:
@@ -52,7 +52,7 @@ The result should look like this:
 The `predict_linear()` function is an extension to this that allows you to predict what the value of a gauge will be in a given amount of time in the future. For example, the following query will try to predict what the disk usage is in one hour, based on its development in the last 15 minutes:
 
 ```
-predict_linear(demo_disk_usage_bytes{job=~"demo-app.*"}[15m], 3600)
+predict_linear(demo_disk_usage_bytes{job="demo"}[15m], 3600)
 ```
 
 This can be useful for building alerts that tell you if the disk is about to fill up in several hours.
@@ -74,7 +74,7 @@ For example, if we wanted to know the total number of requests that our demo ser
 # A single aggregated series over all dimensions.
 sum(
   # Many series, representing the individual rates for each dimension.
-  rate(demo_api_request_duration_seconds_count{job="demo-app-1"}[5m])
+  rate(demo_api_request_duration_seconds_count{job="demo"}[5m])
 )
 ```
 
@@ -83,13 +83,13 @@ This sums up all individual rates into a single total rate series for the servic
 However, typically we want to preserve some dimensions. For example, we might want to calculate total rates broken out by instance and path, but not care about individual method or status values. To do that, we can add a `without()` modifier to the `sum()` aggregator that lists the labels we want to aggregate away (exclude-list approach):
 
 ```go
-sum without(method, status) (rate(demo_api_request_duration_seconds_count{job=~"demo-app-.*"}[5m]))
+sum without(method, status) (rate(demo_api_request_duration_seconds_count{job="demo"}[5m]))
 ```
 
 This is equivalent to using the `by()` modifier with the opposite set of labels (the ones you want to keep) as an include-list approach:
 
 ```go
-sum by(instance, path, job) (rate(demo_api_request_duration_seconds_count{job=~"demo-app-.*"}[5m]))
+sum by(instance, path, job) (rate(demo_api_request_duration_seconds_count{job="demo"}[5m]))
 ```
 
 The resulting sum is now grouped by instance, path, and job - note that you may have to change the job label - and expression browser will give you suggestions for what to change it to:
