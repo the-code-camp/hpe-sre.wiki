@@ -1,4 +1,4 @@
-Welcome to the HPE-SRE wiki!
+Welcome to the HPE-SRE courseware
 
 ## Prometheus
 - [Instrumentation lab](./01.%20Instrumentation-Lab.md)
