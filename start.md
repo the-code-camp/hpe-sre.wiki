@@ -13,8 +13,8 @@
 
 We'll run Prometheus in a Docker container:
 
-- [prometheus.yml](./prometheus.yml) - is the container setup, publishing port 9090
-- [config/prometheus.yml](./config/prometheus.yml) - is the Prometheus configuration file.
+- [prometheus.yml](https://github.com/the-code-camp/hpe-sre/blob/main/prometheus.yml) - is the container setup, publishing port 9090
+- [config/prometheus.yml](https://github.com/the-code-camp/hpe-sre/blob/main/config/prometheus.yml) - is the Prometheus configuration file.
 
 Start the container:
 
