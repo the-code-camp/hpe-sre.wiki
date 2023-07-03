@@ -5,7 +5,7 @@ Alertmanager does not come with Prometheus by default so we need to install it.
 <details>
   <summary>Option 1 - Run via docker (preferred for lab)</summary><br>
 
-  Alertmanager is available as a docker image and the compose configuration is available in [alertmanager.yml](https://github.com/the-code-camp/hpe-sre/blob/main/alertmanager.yml)
+  Alertmanager is available as a docker image and the compose configuration is available in [alerts-compose.yml](https://github.com/the-code-camp/hpe-sre/blob/main/alerts-compose.yml)
 
   Go ahead and run the Alertmanager:
 
