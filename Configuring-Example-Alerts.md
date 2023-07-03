@@ -13,9 +13,9 @@ scrape_configs:
   - job_name: 'demo'
     static_configs:
       - targets:
-        - 'localhost:8080'
-        - 'localhost:8081'
-        - 'localhost:8082'
+        - 'demo-app-1:8080'
+        - 'demo-app-2:8080'
+        - 'demo-app-3:8080'
 ```
 
 This instructs Prometheus to scrape the three demo service targets every 15 seconds, and it also sets the global rule evaluation interval to the same duration.
