@@ -143,7 +143,27 @@ scrape_configs:
         - 'demo-app-3:8080'
 ```
 
-Reload the Prometheus configuration by sending a HUP signal to the Prometheus process:
+The `demo-alerts.yml` file needs to be provided to the prometheus server using docker volume mount. We need to do the volume mapping for `demo-alerts.yml` inside [prometheus.yml](https://github.com/the-code-camp/hpe-sre/blob/main/prometheus.yml) file. The full compose configuration looks like this:
+
+```yml
+services:
+
+  prometheus:
+    image: prom/prometheus:v2.45.0
+    ports: 
+      - 9090:9090
+    volumes:
+      - ./config/prometheus.yml:/etc/prometheus/prometheus.yml
+      - ./config/demo-alerts.yml:/etc/prometheus/demo-alerts.yml
+    networks:
+      - metrics
+
+networks:
+  metrics:
+    name: metrics
+```
+
+Restart the docker container:
 
 ```sh
 docker compose -f prometheus.yml -f apps.yml down
