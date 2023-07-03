@@ -16,6 +16,7 @@ Welcome to the HPE-SRE courseware
 - [Dashboards - Gauge](./Grafana-gauge)
 - [Dashboards - Table](./Grafana-table)
 - [Dashboards - Organizing Panels in Rows](./Grafana-rows)
+- [Grafana lab](https://github.com/the-code-camp/hpe-sre/tree/main/labs/grafana)
 
 ## Alerting
 - [Configuring alert](./Configuring-Example-Alerts)
