@@ -1,18 +1,16 @@
 # Lab Overview
 
+Our Prometheus server is now evaluating and showing firing alerts based on the alerting rules we configured, but we are not getting any notifications for alerts yet. To send alert notifications, we will need to set up an `Alertmanager` and tell Prometheus to forward its alerts to it. 
 
-Our Prometheus server is now evaluating and showing firing alerts based on the alerting rules we configured, but we are not getting any notifications for alerts yet. To send alert notifications, we will need to set up an Alertmanager and tell Prometheus to forward its alerts to it. 
+The `Alertmanager` will then allow us to `route`, `group`, `throttle`, and otherwise `process` the incoming stream of raw alerts into sensible notifications that you can consume as an operator.
 
-The Alertmanager will then allow us to route, group, throttle, and otherwise process the incoming stream of raw alerts into sensible notifications that you can consume as an operator.
-
-
-Receiving Alertmanager notifications via Slack is a very common setup.
+Receiving `Alertmanager` notifications via `Slack` is a very common setup.
 
 However, we want to use some open source software instead to avoid any licensing issues with Slack.
 
 Lucky for us, the open-source Slack clone [Mattermost](https://mattermost.com/) has a Slack-compatible webhook API and is easy to set up as a local preview environment using Docker.
 
-We will create an #alerts channel in Mattermost as well as a webhook integration for sending messages to that channel. This will let us send Slack-style notifications to our Mattermost channel so we can see what these notifications look like.
+We will create an `#alerts` channel in Mattermost as well as a webhook integration for sending messages to that channel. This will let us send Slack-style notifications to our Mattermost channel so we can see what these notifications look like.
 
 ## Running Mattermost in Docker
 
@@ -34,15 +32,15 @@ Give it a few minutes for the database initialization of Mattermost to complete.
 
 ## Create a local account in Mattermost
 
-First off, create an account in your local installation with the email alertmanager@hpe.com, the username alertmanager, and the password alertmanager (these details don't matter and you can choose other values if you like).
+First off, create an account in your local installation with the email `alertmanager@hpe.com`, the username `alertmanager`, and the password `alertmanager` (these details don't matter and you can choose other values if you like).
 
-Second, create an organization named "Demo Organization"
+Second, create an organization named `"Demo Organization"`
 
 Confirm your Mattermost server's URL. The default of http://localhost:8065 should already be correct here.
 
 Skip the question about how you plan on using Mattermost...as well as the question about tools
 
-To add an incoming webhook for the #alerts channel that the Alertmanager can use to send notifications, open the main menu at the top left and select "Integrations":
+To add an incoming webhook for the `#alerts` channel that the Alertmanager can use to send notifications, open the main menu at the top left and select `"Integrations"`:
 
 <img width="1032" alt="Screen Shot 2023-02-14 at 8 47 41 AM" src="https://user-images.githubusercontent.com/25653204/218756798-343e025a-2b07-40f6-ae52-4c6beeb26f66.png">
 
@@ -52,19 +50,36 @@ Select the "incoming webhook" integration type:
 
 Then, click "Add Incoming Webhook"
 
-Finally, set the title of the new webhook to "Alertmanager" and set its default channel to #alerts - and click Save at the bottom:
+Finally, set the title of the new webhook to `"Alertmanager"` and set its default channel to `#alerts` - and click Save at the bottom:
 
 <img width="1037" alt="Screen Shot 2023-02-14 at 8 49 44 AM" src="https://user-images.githubusercontent.com/25653204/218757316-045fc571-aa48-45b1-bb5a-9849097263e7.png">
 
-After clicking "Save", Mattermost will show you the URL of the newly created webhook - Note down this URL, as we will use it in our Alertmanager configuration in the next step.
-
-
+After clicking `"Save"`, Mattermost will show you the `URL of the newly created webhook` - Note down this URL, as we will use it in our Alertmanager configuration in the next step.
 
 ## Setting up the Alertmanager
 
 Alertmanager does not come with Prometheus by default so we need to install it.
 
-Let's download and run the Alertmanager with a configuration that sends all alerts to the #alerts channel in our Mattermost setup. We will use Alertmanager's Slack notification integration for this, as it is compatible with Mattermost's.
+<details>
+  <summary>Option 1 - Run via docker (preferred for lab)</summary><br>
+
+  Alertmanager is available as a docker image and the compose configuration is available in [alertmanager.yml](https://github.com/the-code-camp/hpe-sre/blob/main/alertmanager.yml)
+
+  Go ahead and run the Alertmanager:
+
+  ```sh
+  docker compose -f alerts-compose.yml up -d
+  ```
+  
+  The configuration uses heavy templating in the title and text fields of the Slack / Mattermost notification to show a summary of the received alerts in the title, as well as the full label and annotation details, along with a URL pointing back to the generating Prometheus server, in the message body. It also sets up an inhibit rule to not send notifications for the `DemoServiceInstanceDown` alert when the `DemoServiceAllInstancesDown` alert is simultaneously firing for the same job.
+
+  The Alertmanager listens on port 9093 by default (this can be adjusted using the `--web.listen-address` flag). Head to http://localhost:9093/ to view its web-based user interface.
+
+</details><br>
+
+<details>
+  <summary>Option 2 - Install in Linux</summary><br>
+Let's download and run the Alertmanager with a configuration that sends all alerts to the `#alerts` channel in our Mattermost setup. We will use Alertmanager's Slack notification integration for this, as it is compatible with Mattermost's.
 
 Run this command to download Alertmanager v0.24.0 for Linux (see [the download page](https://prometheus.io/download/#alertmanager) for other versions):
 
@@ -84,7 +99,7 @@ Then, change into the extracted directory:
 cd alertmanager-0.24.0.linux-amd64
 ```
 
-Create (or replace) the file alertmanager.yml with the following content. You will need to replace the <webhook URL> placeholder in the configuration below with the webhook URL that Mattermost gave you earlier and you should have noted down:
+Create (or replace) the file `alertmanager.yml` with the following content. You will need to replace the <webhook URL> placeholder in the configuration below with the webhook URL that Mattermost gave you earlier and you should have noted down:
 
 ```yml
 route:
@@ -143,8 +158,7 @@ inhibit_rules:
   - job
 ```
 
-The configuration uses heavy templating in the title and text fields of the Slack / Mattermost notification to show a summary of the received alerts in the title, as well as the full label and annotation details, along with a URL pointing back to the generating Prometheus server, in the message body. It also sets up an inhibit rule to not send notifications for the DemoServiceInstanceDown alert when the DemoServiceAllInstancesDown alert is simultaneously firing for the same job.
-
+The configuration uses heavy templating in the title and text fields of the Slack / Mattermost notification to show a summary of the received alerts in the title, as well as the full label and annotation details, along with a URL pointing back to the generating Prometheus server, in the message body. It also sets up an inhibit rule to not send notifications for the `DemoServiceInstanceDown` alert when the `DemoServiceAllInstancesDown` alert is simultaneously firing for the same job.
 
 Go ahead and run the Alertmanager:
 
@@ -154,36 +168,47 @@ Go ahead and run the Alertmanager:
 
 The Alertmanager should start up and output some logs...
 
-By default, the Alertmanager will load its configuration file from the file alertmanager.yml in the current directory. If you need to override this, you can use the command-line flag --config.file=<filename>. It will also store its notification log and the currently configured silences in a data/ subdirectory. You can override this using the --storage.path flag.
+By default, the Alertmanager will load its configuration file from the file `alertmanager.yml` in the current directory. If you need to override this, you can use the command-line flag `--config.file=<filename>`. It will also store its notification log and the currently configured silences in a `data/` subdirectory. You can override this using the `--storage.path` flag.
 
-The Alertmanager listens on port 9093 by default (this can be adjusted using the --web.listen-address flag). Head to http://localhost:9093/ to view its web-based user interface.
-
+The Alertmanager listens on port 9093 by default (this can be adjusted using the `--web.listen-address` flag). Head to http://localhost:9093/ to view its web-based user interface.
+</details>
+<br>
 
 ## Pointing Prometheus to Alertmanager
 
 Next, we need to tell Prometheus where to find our Alertmanager, so it can send firing alerts to it.
 
-Add the following to the scrape_configs section in your prometheus.yml Prometheus configuration file (which should live at /etc/prometheus/prometheus.yml):
+Add the following to the scrape_configs section in your `prometheus.yml` Prometheus configuration file (which should live at `/etc/prometheus/prometheus.yml`):
 
-```yaml
-alerting:
-  alertmanagers:
-  - static_configs:
-    - targets: ['localhost:9093']
-```
+> Option 1: Docker container
+  ```yaml
+  alerting:
+    alertmanagers:
+    - static_configs:
+      - targets: ['alertmanager:9093']
+  ```
+  Restart prometheus docker container:
+  ```sh
+  docker compose -f prometheus.yml down
+  docker compose -f prometheus.yml up -d
+  ```
 
-Since we have edited the config file we need to restart the Prometheus server -  Reload the Prometheus configuration by sending a HUP signal to the Prometheus process:
+> Option 2: Linux
+  ```yaml
+  alerting:
+    alertmanagers:
+    - static_configs:
+      - targets: ['localhost:9093']
+  ```
+  Since we have edited the config file we need to restart the Prometheus server -  Reload the Prometheus configuration by sending a HUP signal to the Prometheus process:
 
-```bash
-killall -HUP prometheus
-```
+  ```bash
+  killall -HUP prometheus
+  ```
 
 Head to your Prometheus server's status page at http://localhost:9090/status and verify that the "Alertmanagers" heading lists the configured Alertmanager endpoint.
 
-
-
 ## Viewing Alerts in Alertmanager
-
 
 The Alertmanager's web UI is a great place to see all the alerts that are currently firing in the Prometheus servers connected to that particular Alertmanager. Head to http://localhost:9093/ to see all firing alerts that it has currently received from Prometheus. It should look something like this (depending on which alerts are currently firing):
 
@@ -191,45 +216,37 @@ The Alertmanager's web UI is a great place to see all the alerts that are curren
 <img width="1035" alt="Screen Shot 2023-02-14 at 12 47 02 PM" src="https://user-images.githubusercontent.com/25653204/218816882-90420b25-a7e9-4c6c-b09b-47f97816e06a.png">
 
 
-The input field in the "Filter" tab lets you enter PromQL-style label matchers to only display alerts with specific label values. For example, you could enter alertname="DemoServiceHighErrorRate" to only show alerts with the name DemoServiceHighErrorRate:
+The input field in the `"Filter"` tab lets you enter PromQL-style label matchers to only display alerts with specific label values. For example, you could enter `alertname="DemoServiceHighErrorRate"` to only show alerts with the name `DemoServiceHighErrorRate`:
 
 <img width="1066" alt="Screen Shot 2023-02-14 at 12 50 50 PM" src="https://user-images.githubusercontent.com/25653204/218817728-53ee91a5-ef2c-4be8-b679-3cc48a245734.png">
 
-
-The "Group" tab allows you to configure how to group the displayed alerts. By default, alerts are grouped by their group_by labels of the route they belong to. Using the "Enable custom grouping" checkbox, you can specify a manual list of label names to group the alerts by.
+The `"Group"` tab allows you to configure how to group the displayed alerts. By default, alerts are grouped by their `group_by` labels of the route they belong to. Using the `"Enable custom grouping"` checkbox, you can specify a manual list of label names to group the alerts by.
 
 You can also filter which receivers to show alerts for, as well as whether to also include silenced or inhibited alerts in the display.
 
-On an individual alert, you can click on the "Info" field to show the full annotation details:
-
+On an individual alert, you can click on the `"Info"` field to show the full annotation details:
 
 <img width="1103" alt="Screen Shot 2023-02-14 at 12 56 27 PM" src="https://user-images.githubusercontent.com/25653204/218818861-01bbe288-7dcd-4dbc-bdae-d1ce7dbd7734.png">
 
-You can also click on the "Source" link to show the underlying alerting PromQL expression in the Prometheus server that generated the alert:
-
+You can also click on the `"Source"` link to show the underlying alerting PromQL expression in the Prometheus server that generated the alert:
 
 <img width="1056" alt="Screen Shot 2023-02-14 at 12 57 12 PM" src="https://user-images.githubusercontent.com/25653204/218819022-f3d3d103-b4b8-4a7d-9951-68ce19479ead.png">
-
 
 During an outage, inspecting the original alerting rule expression like this is often a good starting point for further debugging. You could then proceed to refine the alerting expression into something that helps you pinpoint the problem better (e.g. by changing aggregation levels or removing filters).
 
 
 ## Viewing Notifications in Mattermost
 
-By now, some alert notifications for the DemoServiceHighErrorRate and DemoServiceHighLatency alerts should have arrived in the #alerts channel on Mattermost (or Slack) as well:
+By now, some alert notifications for the `DemoServiceHighErrorRate` and `DemoServiceHighLatency` alerts should have arrived in the `#alerts` channel on Mattermost (or Slack) as well:
 
 <img width="1086" alt="Screen Shot 2023-02-14 at 1 00 15 PM" src="https://user-images.githubusercontent.com/25653204/218819658-f0311a07-852d-4151-bfbf-fb249a1cc8ab.png">
 
-
-
-
 You can see how the templated title and body texts include a lot of the label and annotation data, as well as a link back to the alert-generating Prometheus server. Notifications for firing alerts are shown in red, while resolved ones are shown with a green color.
 
-In the notification example above, you can see that the demo service is currently experiencing a high error rate of 0.5% for GET requests on the /api/foo path and even higher error rates for two other path and method combinations. As a next step, you would likely consult your service's request logs, traces, or similar signal type to determine the exact nature of the problem.
+In the notification example above, you can see that the demo service is currently experiencing a high error rate of `0`.`5%` for `GET` requests on the `/api/foo` path and even higher error rates for two other path and method combinations. As a next step, you would likely consult your service's request logs, traces, or similar signal type to determine the exact nature of the problem.
 
 
 ## Setting Silences
-
 
 Sometimes you already know that you don't want to receive any more alerts of a particular kind for a given period of time. This could be because you are performing planned maintenance for a system or service, or because you are already aware of an ongoing incident and getting more alerts for it would be distracting. The Alertmanager web UI lets you create a temporary silence for this kind of situation. Silences mute a set of alerts based on a set of label matchers and a start and end time. After the end time is reached, the Alertmanager automatically expires the silence, which avoids accidentally muting alerts forever.
 
@@ -239,32 +256,18 @@ Head to http://localhost:9093/#/silences and click on "New Silence":
 
 <img width="1048" alt="Screen Shot 2023-02-14 at 1 06 03 PM" src="https://user-images.githubusercontent.com/25653204/218820852-06c0c256-cabb-4c35-a401-635932222720.png">
 
-
-First we need to configure when our silence should start and when it should expire. By default, the "Start" field will contain the current time, and the "End" field will show a time in the future that changes depending on the "Duration" field (2h by default). Change the "Duration" field to 1h for a one-hour silence and note how the "End" field automatically updates as well:
+First we need to configure when our silence should start and when it should expire. By default, the `"Start"` field will contain the current time, and the `"End"` field will show a time in the future that changes depending on the `"Duration"` field (`2h` by default). Change the `"Duration"` field to `1h` for a one-hour silence and note how the `"End"` field automatically updates as well:
 
 <img width="1083" alt="Screen Shot 2023-02-14 at 1 07 30 PM" src="https://user-images.githubusercontent.com/25653204/218821143-8f9a2e15-24e2-4114-8736-50bc397cc3de.png">
 
-
-Next, we need to provide a list of label matchers to tell Alertmanager which alerts to silence. We need to be careful here to avoid silencing unrelated alerts! To be safe, let's create a matcher both for the name of the alert (alertname="DemoServiceHighErrorRate" label) as well as the job name (job="demo"):
+Next, we need to provide a list of label matchers to tell Alertmanager which alerts to silence. We need to be careful here to avoid silencing unrelated alerts! To be safe, let's create a matcher both for the name of the alert (`alertname="DemoServiceHighErrorRate"` label) as well as the job name (`job="demo"`):
 
 <img width="1093" alt="Screen Shot 2023-02-14 at 1 10 59 PM" src="https://user-images.githubusercontent.com/25653204/218821803-83ea77dd-0b92-4d5b-9920-65e776e43fe5.png">
 
-You can enter anything you like in the "Creator" and "Comment" fields. These fields remind yourself or tell a colleague who created the silence and why.
+You can enter anything you like in the `"Creator"` and `"Comment"` fields. These fields remind yourself or tell a colleague who created the silence and why.
 
-
-Click on "Preview Alerts" to see a list of currently firing alerts known to the Alertmanager that would be muted by this silence. 
+Click on `"Preview Alerts"` to see a list of currently firing alerts known to the `Alertmanager` that would be muted by this silence. 
 
 Previewing the to-be-silenced alerts can help reassure you that your label matchers are both sufficient and specific enough to silence the intended alerts, but not unrelated ones.
 
-Finally, click on "Create" to create the silence. You can now also confirm that you won't get any further notifications in Mattermost for the DemoServiceHighErrorRate alerts for one hour.
-
-
-
-
-
-
-
-
-
-
-
+Finally, click on `"Create"` to create the silence. You can now also confirm that you won't get any further notifications in Mattermost for the `DemoServiceHighErrorRate` alerts for one hour.
