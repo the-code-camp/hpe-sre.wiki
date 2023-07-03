@@ -2,25 +2,6 @@
 
 Alertmanager does not come with Prometheus by default so we need to install it.
 
-<details>
-  <summary>Option 1 - Run via docker (preferred for lab)</summary><br>
-
-  Alertmanager is available as a docker image and the compose configuration is available in [alerts-compose.yml](https://github.com/the-code-camp/hpe-sre/blob/main/alerts-compose.yml)
-
-  Go ahead and run the Alertmanager:
-
-  ```sh
-  docker compose -f alerts-compose.yml up -d
-  ```
-  
-  The configuration uses heavy templating in the title and text fields of the Slack / Mattermost notification to show a summary of the received alerts in the title, as well as the full label and annotation details, along with a URL pointing back to the generating Prometheus server, in the message body. It also sets up an inhibit rule to not send notifications for the `DemoServiceInstanceDown` alert when the `DemoServiceAllInstancesDown` alert is simultaneously firing for the same job.
-
-  The Alertmanager listens on port 9093 by default (this can be adjusted using the `--web.listen-address` flag). Head to http://localhost:9093/ to view its web-based user interface.
-
-</details><br>
-
-<details>
-  <summary>Option 2 - Install in Linux</summary><br>
 Let's download and run the Alertmanager with a configuration that sends all alerts to the `#alerts` channel in our Mattermost setup. We will use Alertmanager's Slack notification integration for this, as it is compatible with Mattermost's.
 
 Run this command to download Alertmanager v0.24.0 for Linux (see [the download page](https://prometheus.io/download/#alertmanager) for other versions):
@@ -113,8 +94,6 @@ The Alertmanager should start up and output some logs...
 By default, the Alertmanager will load its configuration file from the file `alertmanager.yml` in the current directory. If you need to override this, you can use the command-line flag `--config.file=<filename>`. It will also store its notification log and the currently configured silences in a `data/` subdirectory. You can override this using the `--storage.path` flag.
 
 The Alertmanager listens on port 9093 by default (this can be adjusted using the `--web.listen-address` flag). Head to http://localhost:9093/ to view its web-based user interface.
-</details>
-<br>
 
 ## Pointing Prometheus to Alertmanager
 
@@ -122,31 +101,16 @@ Next, we need to tell Prometheus where to find our Alertmanager, so it can send 
 
 Add the following to the scrape_configs section in your `prometheus.yml` Prometheus configuration file (which should live at `/etc/prometheus/prometheus.yml`):
 
-> Option 1: Docker container
-  ```yaml
-  alerting:
-    alertmanagers:
-    - static_configs:
-      - targets: ['alertmanager:9093']
-  ```
-  Restart prometheus docker container:
-  ```sh
-  docker compose -f prometheus.yml down
-  docker compose -f prometheus.yml up -d
-  ```
+```yaml
+alerting:
+  alertmanagers:
+  - static_configs:
+    - targets: ['localhost:9093']
+```
+Since we have edited the config file we need to restart the Prometheus server -  Reload the Prometheus configuration by sending a HUP signal to the Prometheus process:
 
-> Option 2: Linux
-  ```yaml
-  alerting:
-    alertmanagers:
-    - static_configs:
-      - targets: ['localhost:9093']
-  ```
-  Since we have edited the config file we need to restart the Prometheus server -  Reload the Prometheus configuration by sending a HUP signal to the Prometheus process:
-
-  ```bash
-  killall -HUP prometheus
-  ```
+```bash
+killall -HUP prometheus
+```
 
 Head to your Prometheus server's status page at http://localhost:9090/status and verify that the "Alertmanagers" heading lists the configured Alertmanager endpoint.
-
