@@ -20,6 +20,5 @@ Welcome to the HPE-SRE courseware
 ## Alerting
 - [Configuring alert](./Configuring-Example-Alerts)
 - [Setup Slack/Mattermost for alerts](./Alerting-with-Alertmanager)
-  - [Setting up alertmanager](./setting-up-alertmanager)
-  - [Viewing alerts in alertmanager](./viewing-alerts-in-alertmanager)
-- [Alert manager and Prometheus](./Setting-up-alerts-with-Alertmanager-and-Prometheus)
+- [Setting up alertmanager](./setting-up-alertmanager)
+- [Viewing alerts in alertmanager](./viewing-alerts-in-alertmanager)
