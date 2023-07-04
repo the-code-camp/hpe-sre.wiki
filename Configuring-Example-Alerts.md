@@ -13,9 +13,9 @@ For this lab, we will use the vm installed version of prometheus instead of the 
 #stop the docker containers first
 docker compose -f prometheus.yml -f apps.yml down
 
-docker run -p 8080:8080 varoon10/prometheus-demo-service
-docker run -p 8081:8080 varoon10/prometheus-demo-service
-docker run -p 8082:8080 varoon10/prometheus-demo-service
+docker run -d -p 8080:8080 varoon10/prometheus-demo-service
+docker run -d -p 8081:8080 varoon10/prometheus-demo-service
+docker run -d -p 8082:8080 varoon10/prometheus-demo-service
 ```
 
 Set the contents of your prometheus.yml Prometheus configuration file to:
